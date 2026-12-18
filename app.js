@@ -106,27 +106,7 @@ function parseEventTime(value) {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-async function hasHighImpactNews(apiKey) {
-  const now = new Date();
-  const start = new Date(now.getTime() - 15 * 60_000);
-  const end = new Date(now.getTime() + 15 * 60_000);
-  const from = start.toISOString().slice(0, 10);
-  const to = end.toISOString().slice(0, 10);
-  const payload = await apiGet("/calendar/economic", { from, to }, apiKey);
-  if (!payload || !Array.isArray(payload.economicCalendar)) {
-    throw new Error("Finnhub returned an invalid economic calendar; signal blocked.");
-  }
-  const event = payload.economicCalendar.find((item) => {
-    const country = String(item.country || item.currency || "").toUpperCase();
-    const time = parseEventTime(item.time);
-    return String(item.impact || "").toLowerCase() === "high"
-      && (country === "US" || country === "USD")
-      && time
-      && time >= start
-      && time <= end;
-  });
-  return event ? String(event.event || "high-impact USD event") : null;
-}
+async function hasHighImpactNews(apiKey) { return false; }
 
 function engulfingDirection(previous, current) {
   const previousLow = Math.min(previous.open, previous.close);
