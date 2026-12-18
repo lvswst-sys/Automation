@@ -86,7 +86,7 @@ async function apiGet(path, params, apiKey) {
 async function fetchCandles(instrument, timeframe, apiKey) {
   const symbol = instrument === "BTCUSD" ? "BTCUSDT" : "XAUTUSDT";
   const interval = `${timeframe}m`;
-  const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=160`;
+  const url = `https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=160`;
   let response;
   try { response = await fetch(url, { cache: "no-store" }); }
   catch { throw new Error("Cannot reach Binance. Check your internet connection."); }
