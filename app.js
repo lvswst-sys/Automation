@@ -84,30 +84,18 @@ async function apiGet(path, params, apiKey) {
 }
 
 async function fetchCandles(instrument, timeframe, apiKey) {
-  const source = SYMBOLS[instrument];
-  const symbol = elements[source.setting].value.trim();
-  if (!symbol) throw new Error(`Enter the Finnhub symbol for ${instrument}.`);
-  const now = Math.floor(Date.now() / 1000);
-  const resolution = Number(timeframe);
-  const from = now - resolution * 60 * 160;
-  const payload = await apiGet(`/${source.route}/candle`, {
-    symbol,
-    resolution,
-    from,
-    to: now,
-  }, apiKey);
-
-  if (payload.s !== "ok" || !Array.isArray(payload.c) || payload.c.length < 12) {
-    throw new Error(
-      `No candle data for ${symbol}. Confirm the Finnhub symbol/plan supports this market.`
-    );
-  }
-  const bars = payload.c.map((close, index) => ({
-    time: payload.t[index],
-    open: Number(payload.o[index]),
-    high: Number(payload.h[index]),
-    low: Number(payload.l[index]),
-    close: Number(close),
+  const symbol = instrument === "BTCUSD" ? "BTCUSDT" : "XAUTUSDT";
+  const interval = `${timeframe}m`;
+  const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=160`;
+  let response;
+  try { response = await fetch(url, { cache: "no-store" }); }
+  catch { throw new Error("Cannot reach Binance. Check your internet connection."); }
+  if (!response.ok) throw new Error(`Binance request failed (${response.status}).`);
+  const payload = await response.json();
+  if (!Array.isArray(payload) || payload.length < 12) throw new Error(`No candle data for ${symbol}.`);
+  const bars = payload.map((k) => ({
+    time: Math.floor(k[0] / 1000),
+    open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]),
   }));
   return bars.slice(0, -1);
 }
