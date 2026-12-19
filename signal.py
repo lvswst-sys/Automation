@@ -1,4 +1,4 @@
-import json, time, urllib.request
+import json, os, time, urllib.request
 from datetime import datetime, timezone
 
 def candles(symbol, interval):
@@ -76,6 +76,9 @@ def check(name,symbol,max_sl,buffer,factor=1):
     if (bullish and r<70) or (not bullish and r>30): score+=0
     else: score-=10
     score=max(0,min(100,score))
+    if "NOW" in kind and score>=70:
+        os.system("termux-vibrate -d 700 2>/dev/null")
+        print("*** ALERT: STRONG ENTRY ***")
     box(f"{name}  {kind}",[
         f"Price : {price:.2f}   Trend 15m: {trend}",
         f"EMA20 : {e20:.2f}   EMA50: {e50:.2f}",
