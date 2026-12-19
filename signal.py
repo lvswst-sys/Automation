@@ -1,4 +1,5 @@
 import json, os, time, urllib.request
+from datetime import timedelta
 from datetime import datetime, timezone
 
 def candles(symbol, interval):
@@ -19,7 +20,12 @@ def ema(vals,n):
 def box(title, lines):
     w=max(len(title), max(len(x) for x in lines))+2
     print("+"+"-"*w+"+"); print("| "+title.ljust(w-1)+"|"); print("+"+"-"*w+"+")
-    for x in lines: print("| "+x.ljust(w-1)+"|")
+    for x in lines:
+        t=x.ljust(w-1)
+        if x.startswith("Entry"): t="\033[94m"+t+"\033[0m"
+        elif x.startswith("SL"): t="\033[91m"+t+"\033[0m"
+        elif x.startswith("TP"): t="\033[93m"+t+"\033[0m"
+        print("| "+t+"|")
     print("+"+"-"*w+"+\n")
 
 def find_fvg(c, bullish):
@@ -78,6 +84,7 @@ def check(name,symbol,max_sl,buffer,factor=1):
     score=max(0,min(100,score))
     if "NOW" in kind and score>=70:
         os.system("termux-vibrate -d 700 2>/dev/null")
+        os.system(f"termux-tts-speak '{name} {kind} score {score} percent' 2>/dev/null &")
         print("*** ALERT: STRONG ENTRY ***")
     box(f"{name}  {kind}",[
         f"Price : {price:.2f}   Trend 15m: {trend}",
@@ -110,7 +117,13 @@ def news():
         if -60<=mins<=1440:
             lines.append(f"{t.astimezone().strftime('%a %I:%M %p')}  {x['title'][:28]}  ({mins} min)")
     if not lines: lines=["Innu / nale USD High news illa"]
-    box("NEWS - USD HIGH IMPACT",lines[:6])
+    h=datetime.now(timezone.utc).hour
+    sess="London + New York OVERLAP - BEST" if 13<=h<16 else "London" if 7<=h<13 else "New York" if 16<=h<21 else "Asia - slow, careful"
+    ist=datetime.now(timezone.utc)+timedelta(hours=5,minutes=30)
+    if not any("Session" in x for x in lines): lines.append(f"Session: {sess}  IST {ist.strftime('%I:%M %p')}")
+    h=datetime.now(timezone.utc).hour
+    sess="London + New York OVERLAP - BEST" if 13<=h<16 else "London" if 7<=h<13 else "New York" if 16<=h<21 else "Asia - slow, careful"
+    box("NEWS - USD HIGH IMPACT",lines[:7])
 
 news()
 check("XAUUSD (PAXG)","PAXGUSDT",1.0,0.30)
