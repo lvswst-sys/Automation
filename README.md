@@ -42,3 +42,20 @@ browser profile may be able to access it; do not use a shared device.
 Serve the files over HTTPS for service-worker installation; browser developer tools
 can also be used for local static inspection. No trading or broker credentials are
 needed by this project.
+
+## Auto Signal - Termux
+Auto signal system for XAUUSD and BTCUSD. It does NOT place trades. Entry is manual in MT5.
+
+Features: News calendar, IST session, EMA, Fibonacci Golden Zone, Order Block, FVG, RSI, BOS, Score %, TP Chance %, Entry blue, SL red, TP yellow, voice and vibrate alert on STRONG 70%+.
+
+Termux use:
+pkg install git python termux-api -y
+git clone https://github.com/lvswst-sys/Automation.git
+cd Automation
+python signal.py
+
+Auto refresh:
+while true; do clear; date; python signal.py; sleep 60; done
+
+App: https://lvswst-sys.github.io/Automation/
+Rule: Score 70%+ STRONG, max 2 trades, $2 daily loss stop. Profit guarantee illa.
