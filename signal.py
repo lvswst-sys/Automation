@@ -105,25 +105,28 @@ def check(name,symbol,max_sl,buffer,factor=1):
 
 
 def news():
-    try:
-        req=urllib.request.Request("https://nfs.faireconomy.media/ff_calendar_thisweek.json",headers={"User-Agent":"Mozilla/5.0"})
-        data=json.load(urllib.request.urlopen(req,timeout=20))
-    except Exception as e:
-        box("NEWS CALENDAR",[f"News kittiyilla: {e}"]); return
+    import os.path
+    data=None
+    if os.path.exists("news_cache.json") and time.time()-os.path.getmtime("news_cache.json")<1800:
+        try: data=json.load(open("news_cache.json"))
+        except: data=None
+    if data is None:
+        try:
+            req=urllib.request.Request("https://nfs.faireconomy.media/ff_calendar_thisweek.json",headers={"User-Agent":"Mozilla/5.0"})
+            data=json.load(urllib.request.urlopen(req,timeout=20))
+            json.dump(data,open("news_cache.json","w"))
+        except Exception:
+            data=[]
     now=datetime.now(timezone.utc); lines=[]
     for x in data:
         if x.get("country")!="USD" or x.get("impact")!="High": continue
-        t=datetime.fromisoformat(x["date"])
-        mins=int((t-now).total_seconds()//60)
-        if -60<=mins<=1440:
-            lines.append(f"{t.astimezone().strftime('%a %I:%M %p')}  {x['title'][:28]}  ({mins} min)")
-    if not lines: lines=["Innu / nale USD High news illa"]
-    h=datetime.now(timezone.utc).hour
+        t=datetime.fromisoformat(x["date"]); mins=int((t-now).total_seconds()//60)
+        if -60<=mins<=1440: lines.append(f"{t.astimezone().strftime('%a %I:%M %p')}  {x['title'][:28]}  ({mins} min)")
+    if not lines: lines=["USD High news illa / cache"]
+    h=now.hour
     sess="London + New York OVERLAP - BEST" if 13<=h<16 else "London" if 7<=h<13 else "New York" if 16<=h<21 else "Asia - slow, careful"
-    ist=datetime.now(timezone.utc)+timedelta(hours=5,minutes=30)
-    if not any("Session" in x for x in lines): lines.append(f"Session: {sess}  IST {ist.strftime('%I:%M %p')}")
-    h=datetime.now(timezone.utc).hour
-    sess="London + New York OVERLAP - BEST" if 13<=h<16 else "London" if 7<=h<13 else "New York" if 16<=h<21 else "Asia - slow, careful"
+    ist=now+timedelta(hours=5,minutes=30)
+    lines.append(f"Session: {sess}  IST {ist.strftime('%I:%M %p')}")
     box("NEWS - USD HIGH IMPACT",lines[:7])
 
 news()
