@@ -95,6 +95,7 @@ def check(name,symbol,max_sl,buffer,factor=1):
         f"FVG 5m: {find_fvg(c5,bullish)}",
         f"RSI14 : {r:.1f}   BOS 5m: {bos}",
         f"Score : {score}%  " + ("STRONG" if score>=70 else "MEDIUM" if score>=50 else "WEAK - wait"),
+        f"TP Chance: TP1 {min(85,score+15)}%  TP2 {min(60,score-5)}%",
         f"Entry : {e:.2f}",
         f"SL    : {sl:.2f}",
         f"TP1 1R: {tp1:.2f}",
